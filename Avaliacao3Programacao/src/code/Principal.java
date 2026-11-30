@@ -7,348 +7,323 @@ import java.util.Vector;
 
 public class Principal {
 
-    public static void main(String[] args) {
+	public static void main(String[] args) {
 
-        Scanner scanner = new Scanner(System.in);
-        GereUtilizador gestor = new GereUtilizador();
+		Scanner scanner = new Scanner(System.in);
+		GereUtilizador gestor = new GereUtilizador();
 
-        // R7 - Criar o primeiro administrador
+		int opcao;
 
-        if (!gestor.existemUtilizadores()) {
+		do {
 
-            System.out.println("Nao existem utilizadores registados.");
-            System.out.println("Criar primeiro administrador:");
+			// R7 - Criar o primeiro administrador
+			if (!gestor.existemUtilizadores()) {
+				criarAdministradorInicial(scanner, gestor);
+			}
 
-            System.out.print("Username: ");
-            String username = scanner.nextLine();
+			opcao = mostrarMenuInicial(scanner);
 
-            System.out.print("Password: ");
-            String password = scanner.nextLine();
+			switch (opcao) {
 
-            System.out.print("Nome: ");
-            String nome = scanner.nextLine();
+			case 1:
+				iniciarSessao(scanner, gestor);
+				break;
 
-            System.out.print("Email: ");
-            String email = scanner.nextLine();
+			case 2:
+				pedirRegisto(scanner, gestor);
+				break;
 
-            Administrador administrador = new Administrador(
-                username, password, nome, true, email, "ADMINISTRADOR"
-            );
+			case 3:
+				System.out.println("A encerrar a aplicacao...");
+				break;
 
-            if (gestor.criarAdministradorInicial(administrador)) {
-                System.out.println("Administrador criado com sucesso!");
-            }
-        }
+			default:
+				System.out.println("Opcao invalida.");
+			}
 
-        // Menu inicial
+		} while (opcao != 3);
 
-        int opcaoInicial = 0;
+		scanner.close();
+	}
 
-        while (opcaoInicial != 3) {
+	// Criar o primeiro administrador
 
-            System.out.println("\n===== MENU INICIAL =====");
-            System.out.println("1 - Iniciar sessao");
-            System.out.println("2 - Fazer pedido de registo");
-            System.out.println("3 - Sair");
+	public static void criarAdministradorInicial(Scanner aScanner, GereUtilizador aGestor) {
 
-            System.out.print("Escolha uma opcao: ");
-            opcaoInicial = scanner.nextInt();
-            scanner.nextLine();
+		System.out.println("Nao existem utilizadores registados.");
+		System.out.println("Criar primeiro administrador:");
 
-            switch (opcaoInicial) {
+		System.out.print("Username: ");
+		String username = aScanner.nextLine();
 
-                case 1:
+		System.out.print("Password: ");
+		String password = aScanner.nextLine();
 
-                    // R1 - Autenticacao
+		System.out.print("Nome: ");
+		String nome = aScanner.nextLine();
 
-                    System.out.println("\n===== LOGIN =====");
+		System.out.print("Email: ");
+		String email = aScanner.nextLine();
 
-                    Utilizador utilizadorAutenticado = null;
+		Administrador administrador = new Administrador(username, password, nome, true, email, "ADMINISTRADOR");
 
-                    while (utilizadorAutenticado == null) {
+		if (aGestor.criarAdministradorInicial(administrador)) {
+			System.out.println("Administrador criado com sucesso!");
+		}
+	}
 
-                        System.out.print("Username: ");
-                        String usernameLogin = scanner.nextLine();
+	// Mostrar menu inicial
 
-                        System.out.print("Password: ");
-                        String passwordLogin = scanner.nextLine();
+	public static int mostrarMenuInicial(Scanner aScanner) {
 
-                        utilizadorAutenticado = gestor.autenticar(
-                            usernameLogin, passwordLogin
-                        );
+		System.out.println("\n===== MENU INICIAL =====");
+		System.out.println("1 - Iniciar sessao");
+		System.out.println("2 - Fazer pedido de registo");
+		System.out.println("3 - Sair");
 
-                        if (utilizadorAutenticado == null) {
-                            System.out.println(
-                                "Dados incorretos ou utilizador inativo."
-                            );
-                        }
-                    }
+		System.out.print("Escolha uma opcao: ");
+		int opcao = aScanner.nextInt();
+		aScanner.nextLine();
 
-                    // R8 - Boas-vindas
+		return opcao;
+	}
 
-                    System.out.println(
-                        "\nBem-vindo " + utilizadorAutenticado.getNome()
-                    );
+	// Iniciar sessao
 
-                    // Menu do administrador
+	public static void iniciarSessao(Scanner aScanner, GereUtilizador aGestor) {
 
-                    if (utilizadorAutenticado instanceof Administrador) {
+		System.out.println("\n===== LOGIN =====");
 
-                        int opcaoAdmin = 0;
+		Utilizador utilizadorAutenticado = null;
 
-                        while (opcaoAdmin != 2) {
+		while (utilizadorAutenticado == null) {
 
-                            System.out.println("\n===== MENU ADMINISTRADOR =====");
-                            System.out.println("1 - Gerir pedidos de registo");
-                            System.out.println("2 - Terminar sessao");
+			System.out.print("Username: ");
+			String usernameLogin = aScanner.nextLine();
 
-                            System.out.print("Escolha uma opcao: ");
-                            opcaoAdmin = scanner.nextInt();
-                            scanner.nextLine();
+			System.out.print("Password: ");
+			String passwordLogin = aScanner.nextLine();
 
-                            switch (opcaoAdmin) {
+			utilizadorAutenticado = aGestor.autenticar(usernameLogin, passwordLogin);
 
-                                case 1:
+			if (utilizadorAutenticado == null) {
+				System.out.println("Dados incorretos ou utilizador inativo.");
+			}
+		}
 
-                                    System.out.println(
-                                        "\n===== PEDIDOS DE REGISTO PENDENTES ====="
-                                    );
+		// R8 - Boas-vindas
 
-                                    Vector<PedidoRegisto> pedidosPendentes =
-                                        new Vector<PedidoRegisto>();
+		System.out.println("\nBem-vindo " + utilizadorAutenticado.getNome());
 
-                                    Enumeration<PedidoRegisto> enumeracao =
-                                        gestor.getPedidosRegisto().elements();
+		if (utilizadorAutenticado instanceof Administrador) {
+			menuAdministrador(aScanner, aGestor);
+		} else {
+			menuUtilizador(aScanner, utilizadorAutenticado);
+		}
 
-                                    int contador = 1;
+		// R9 - Despedida
 
-                                    while (enumeracao.hasMoreElements()) {
+		System.out.println("\nAdeus " + utilizadorAutenticado.getNome());
+	}
 
-                                        PedidoRegisto pedido = enumeracao.nextElement();
+	// Menu do administrador
 
-                                        if (!pedido.getTratado()) {
+	public static void menuAdministrador(Scanner aScanner, GereUtilizador aGestor) {
 
-                                            pedidosPendentes.add(pedido);
+		int opcaoAdmin = 0;
 
-                                            System.out.println("\nPedido " + contador);
-                                            System.out.println("Username: " +
-                                                pedido.getUtilizador().getUsername());
-                                            System.out.println("Nome: " +
-                                                pedido.getUtilizador().getNome());
-                                            System.out.println("Email: " +
-                                                pedido.getUtilizador().getEmail());
+		while (opcaoAdmin != 2) {
 
-                                            contador++;
-                                        }
-                                    }
+			System.out.println("\n===== MENU ADMINISTRADOR =====");
+			System.out.println("1 - Gerir pedidos de registo");
+			System.out.println("2 - Terminar sessao");
 
-                                    if (pedidosPendentes.isEmpty()) {
+			System.out.print("Escolha uma opcao: ");
+			opcaoAdmin = aScanner.nextInt();
+			aScanner.nextLine();
 
-                                        System.out.println(
-                                            "Nao existem pedidos pendentes."
-                                        );
+			switch (opcaoAdmin) {
 
-                                    } else {
+			case 1:
+				gerirPedidosRegisto(aScanner, aGestor);
+				break;
 
-                                        System.out.print(
-                                            "\nEscolha o numero do pedido: "
-                                        );
+			case 2:
+				System.out.println("A terminar sessao...");
+				break;
 
-                                        int numeroPedido = scanner.nextInt();
-                                        scanner.nextLine();
+			default:
+				System.out.println("Opcao invalida.");
+			}
+		}
+	}
 
-                                        if (numeroPedido >= 1 &&
-                                            numeroPedido <= pedidosPendentes.size()) {
+	// Gerir pedidos de registo
 
-                                            PedidoRegisto pedidoEscolhido =
-                                                pedidosPendentes.elementAt(
-                                                    numeroPedido - 1
-                                                );
+	public static void gerirPedidosRegisto(Scanner aScanner, GereUtilizador aGestor) {
 
-                                            System.out.println("\n1 - Aprovar");
-                                            System.out.println("2 - Rejeitar");
+		System.out.println("\n===== PEDIDOS DE REGISTO PENDENTES =====");
 
-                                            System.out.print("Escolha uma opcao: ");
-                                            int decisao = scanner.nextInt();
-                                            scanner.nextLine();
+		Vector<PedidoRegisto> pedidosPendentes = new Vector<PedidoRegisto>();
 
-                                            if (decisao == 1) {
+		Enumeration<PedidoRegisto> enumeracao = aGestor.getPedidosRegisto().elements();
 
-                                                if (gestor.aprovarPedidoRegisto(
-                                                    pedidoEscolhido)) {
+		int contador = 1;
 
-                                                    System.out.println(
-                                                        "Pedido aprovado com sucesso!"
-                                                    );
+		while (enumeracao.hasMoreElements()) {
 
-                                                } else {
+			PedidoRegisto pedido = enumeracao.nextElement();
 
-                                                    System.out.println(
-                                                        "Nao foi possivel aprovar o pedido. " +
-                                                        "Verifique se os dados ja existem."
-                                                    );
-                                                }
+			if (!pedido.getTratado()) {
 
-                                            } else if (decisao == 2) {
+				pedidosPendentes.add(pedido);
 
-                                                if (gestor.rejeitarPedidoRegisto(
-                                                    pedidoEscolhido)) {
+				System.out.println("\nPedido " + contador);
+				System.out.println("Username: " + pedido.getUtilizador().getUsername());
+				System.out.println("Nome: " + pedido.getUtilizador().getNome());
+				System.out.println("Email: " + pedido.getUtilizador().getEmail());
 
-                                                    System.out.println(
-                                                        "Pedido rejeitado com sucesso!"
-                                                    );
+				contador++;
+			}
+		}
 
-                                                } else {
+		if (pedidosPendentes.isEmpty()) {
 
-                                                    System.out.println(
-                                                        "Nao foi possivel rejeitar o pedido."
-                                                    );
-                                                }
+			System.out.println("Nao existem pedidos pendentes.");
 
-                                            } else {
+		} else {
 
-                                                System.out.println("Decisao invalida.");
-                                            }
+			System.out.print("\nEscolha o numero do pedido: ");
+			int numeroPedido = aScanner.nextInt();
+			aScanner.nextLine();
 
-                                        } else {
+			if (numeroPedido >= 1 && numeroPedido <= pedidosPendentes.size()) {
 
-                                            System.out.println("Numero de pedido invalido.");
-                                        }
-                                    }
+				PedidoRegisto pedidoEscolhido = pedidosPendentes.elementAt(numeroPedido - 1);
 
-                                    break;
+				System.out.println("\n1 - Aprovar");
+				System.out.println("2 - Rejeitar");
 
-                                case 2:
-                                    System.out.println("A terminar sessao...");
-                                    break;
+				System.out.print("Escolha uma opcao: ");
+				int decisao = aScanner.nextInt();
+				aScanner.nextLine();
 
-                                default:
-                                    System.out.println("Opcao invalida.");
-                            }
-                        }
+				if (decisao == 1) {
 
-                    } else {
+					if (aGestor.aprovarPedidoRegisto(pedidoEscolhido)) {
+						System.out.println("Pedido aprovado com sucesso!");
+					} else {
+						System.out.println("Nao foi possivel aprovar o pedido. " + "Verifique se os dados ja existem.");
+					}
 
-                        // Menu dos restantes utilizadores
+				} else if (decisao == 2) {
 
-                        int opcaoUtilizador = 0;
+					if (aGestor.rejeitarPedidoRegisto(pedidoEscolhido)) {
+						System.out.println("Pedido rejeitado com sucesso!");
+					} else {
+						System.out.println("Nao foi possivel rejeitar o pedido.");
+					}
 
-                        while (opcaoUtilizador != 2) {
+				} else {
+					System.out.println("Decisao invalida.");
+				}
 
-                            System.out.println("\n===== MENU UTILIZADOR =====");
-                            System.out.println("1 - Consultar os meus dados");
-                            System.out.println("2 - Terminar sessao");
+			} else {
+				System.out.println("Numero de pedido invalido.");
+			}
+		}
+	}
 
-                            System.out.print("Escolha uma opcao: ");
-                            opcaoUtilizador = scanner.nextInt();
-                            scanner.nextLine();
+	// Menu dos restantes utilizadores
 
-                            if (opcaoUtilizador == 1) {
+	public static void menuUtilizador(Scanner aScanner, Utilizador aUtilizador) {
 
-                                System.out.println("\nUsername: " +
-                                    utilizadorAutenticado.getUsername());
+		int opcaoUtilizador = 0;
 
-                                System.out.println("Nome: " +
-                                    utilizadorAutenticado.getNome());
+		while (opcaoUtilizador != 2) {
 
-                                System.out.println("Email: " +
-                                    utilizadorAutenticado.getEmail());
+			System.out.println("\n===== MENU UTILIZADOR =====");
+			System.out.println("1 - Consultar os meus dados");
+			System.out.println("2 - Terminar sessao");
 
-                            } else if (opcaoUtilizador != 2) {
+			System.out.print("Escolha uma opcao: ");
+			opcaoUtilizador = aScanner.nextInt();
+			aScanner.nextLine();
 
-                                System.out.println("Opcao invalida.");
-                            }
-                        }
-                    }
+			if (opcaoUtilizador == 1) {
 
-                    // R9 - Despedida
+				System.out.println("\nUsername: " + aUtilizador.getUsername());
 
-                    System.out.println(
-                        "\nAdeus " + utilizadorAutenticado.getNome()
-                    );
+				System.out.println("Nome: " + aUtilizador.getNome());
 
-                    break;
+				System.out.println("Email: " + aUtilizador.getEmail());
 
-                case 2:
+			} else if (opcaoUtilizador != 2) {
 
-                    // R1 e R10 - Pedido de registo
+				System.out.println("Opcao invalida.");
+			}
+		}
+	}
 
-                    System.out.println("\n===== NOVO REGISTO =====");
+	// Fazer pedido de registo
 
-                    System.out.print("Username: ");
-                    String novoUsername = scanner.nextLine();
+	public static void pedirRegisto(Scanner aScanner, GereUtilizador aGestor) {
 
-                    System.out.print("Password: ");
-                    String novaPassword = scanner.nextLine();
+		System.out.println("\n===== NOVO REGISTO =====");
 
-                    System.out.print("Nome: ");
-                    String novoNome = scanner.nextLine();
+		System.out.print("Username: ");
+		String novoUsername = aScanner.nextLine();
 
-                    System.out.print("Email: ");
-                    String novoEmail = scanner.nextLine();
+		System.out.print("Password: ");
+		String novaPassword = aScanner.nextLine();
 
-                    System.out.print("NIF: ");
-                    String novoNif = scanner.nextLine();
+		System.out.print("Nome: ");
+		String novoNome = aScanner.nextLine();
 
-                    System.out.print("Morada: ");
-                    String novaMorada = scanner.nextLine();
+		System.out.print("Email: ");
+		String novoEmail = aScanner.nextLine();
 
-                    System.out.print("Contacto telefonico: ");
-                    String novoContacto = scanner.nextLine();
+		System.out.print("NIF: ");
+		String novoNif = aScanner.nextLine();
 
-                    System.out.println("\nTipo de utilizador:");
-                    System.out.println("1 - Utente");
-                    System.out.println("2 - Tecnico");
+		System.out.print("Morada: ");
+		String novaMorada = aScanner.nextLine();
 
-                    System.out.print("Escolha uma opcao: ");
-                    int tipo = scanner.nextInt();
-                    scanner.nextLine();
+		System.out.print("Contacto telefonico: ");
+		String novoContacto = aScanner.nextLine();
 
-                    UtenteTecnico novoUtilizador = null;
+		System.out.println("\nTipo de utilizador:");
+		System.out.println("1 - Utente");
+		System.out.println("2 - Tecnico");
 
-                    if (tipo == 1) {
+		System.out.print("Escolha uma opcao: ");
+		int tipo = aScanner.nextInt();
+		aScanner.nextLine();
 
-                        novoUtilizador = new Utente(
-                            novoUsername, novaPassword, novoNome,
-                            true, novoEmail, "UTENTE",
-                            novoNif, novaMorada, novoContacto
-                        );
+		UtenteTecnico novoUtilizador = null;
 
-                    } else if (tipo == 2) {
+		if (tipo == 1) {
 
-                        novoUtilizador = new Tecnico(
-                            novoUsername, novaPassword, novoNome,
-                            true, novoEmail, "TECNICO",
-                            novoNif, novaMorada, novoContacto
-                        );
-                    }
+			novoUtilizador = new Utente(novoUsername, novaPassword, novoNome, true, novoEmail, "UTENTE", novoNif,
+					novaMorada, novoContacto);
 
-                    if (novoUtilizador != null) {
+		} else if (tipo == 2) {
 
-                        PedidoRegisto pedido = new PedidoRegisto(novoUtilizador);
+			novoUtilizador = new Tecnico(novoUsername, novaPassword, novoNome, true, novoEmail, "TECNICO", novoNif,
+					novaMorada, novoContacto);
+		}
 
-                        gestor.adicionarPedidoRegisto(pedido);
+		if (novoUtilizador != null) {
 
-                        System.out.println(
-                            "Pedido enviado para aprovacao do administrador."
-                        );
+			PedidoRegisto pedido = new PedidoRegisto(novoUtilizador);
 
-                    } else {
+			aGestor.adicionarPedidoRegisto(pedido);
 
-                        System.out.println("Tipo de utilizador invalido.");
-                    }
+			System.out.println("Pedido enviado para aprovacao do administrador.");
 
-                    break;
+		} else {
 
-                case 3:
-                    System.out.println("A encerrar a aplicacao...");
-                    break;
-
-                default:
-                    System.out.println("Opcao invalida.");
-            }
-        }
-
-        scanner.close();
-    }
+			System.out.println("Tipo de utilizador invalido.");
+		}
+	}
 }
