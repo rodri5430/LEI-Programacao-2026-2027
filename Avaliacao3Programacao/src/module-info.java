@@ -1,8 +1,0 @@
-/**
- * 
- */
-/**
- * 
- */
-module Avaliacao3Programacao {
-}
