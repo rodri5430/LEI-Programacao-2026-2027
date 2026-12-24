@@ -68,3 +68,4 @@ public class Utilizador {
 		tipo = aTipo;
 	}
 }
+
